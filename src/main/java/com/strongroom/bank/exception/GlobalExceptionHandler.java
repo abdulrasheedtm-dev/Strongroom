@@ -1,5 +1,6 @@
 package com.strongroom.bank.exception;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -9,41 +10,69 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
+    private static final String STATUS_KEY = "status";
+    private static final String ERROR_KEY = "error";
+    private static final String MESSAGE_KEY = "message";
+
     @ExceptionHandler(UserAlreadyExistsException.class)
-    public ResponseEntity<Map<String,Object>>handleUserAlreadyExistException(UserAlreadyExistsException ex)
-    {
-            Map<String,Object> errors=new HashMap<>();
-            errors.put("status",409);
-            errors.put("error","Conflict");
-            errors.put("message",ex.getMessage());
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(errors);
+    public ResponseEntity<Map<String, Object>> handleUserAlreadyExistException(UserAlreadyExistsException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 409);
+        errors.put(ERROR_KEY, "Conflict");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.warn("User tried to insert an email which already exists {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errors);
     }
+
     @ExceptionHandler(BadRequestException.class)
-    public ResponseEntity<Map<String,Object>> handleBadRequestException(BadRequestException ex)
-    {
-        Map<String,Object> errors=new HashMap<>();
-        errors.put("status",400);
-        errors.put("error","Bad Request");
-        errors.put("message",ex.getMessage());
+    public ResponseEntity<Map<String, Object>> handleBadRequestException(BadRequestException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 400);
+        errors.put(ERROR_KEY, "Bad Request");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.warn("User sent bad data system works fine {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
     }
+
     @ExceptionHandler(ServiceUnavailableException.class)
-    public ResponseEntity<Map<String,Object>> handleServiceUnavailableException(ServiceUnavailableException ex)
-    {
-        Map<String,Object> errors=new HashMap<>();
-        errors.put("status",503);
-        errors.put("error","Service Unavailable");
-        errors.put("message",ex.getMessage());
+    public ResponseEntity<Map<String, Object>> handleServiceUnavailableException(ServiceUnavailableException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 503);
+        errors.put(ERROR_KEY, "Service Unavailable");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.error("The required service is down {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(errors);
     }
+
+    @ExceptionHandler(TokenExpiredException.class)
+    public ResponseEntity<Map<String, Object>> handleTokenExpiredException(TokenExpiredException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 401);
+        errors.put(ERROR_KEY, "Token Expired");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.error("The token presented has been expired {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errors);
+    }
+
+    @ExceptionHandler(TokenReuseDetectedException.class)
+    public ResponseEntity<Map<String, Object>> handleTokenReuseDetectionException(TokenReuseDetectedException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 401);
+        errors.put(ERROR_KEY, "Token Reuse Detected");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.error("Token reuse detected all the sessions are terminated belonging to that session {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errors);
+    }
+
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String,Object>> handleGlobalException(Exception ex)
-    {
-        Map<String,Object> errors=new HashMap<>();
-        errors.put("status",500);
-        errors.put("error","Internal Server Error");
-        errors.put("message","An unexpected error occurred on our end ");
+    public ResponseEntity<Map<String, Object>> handleGlobalException(Exception ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 500);
+        errors.put(ERROR_KEY, "Internal Server Error");
+        errors.put(MESSAGE_KEY, "An unexpected error occurred on our end ");
+        log.error("Unexcepted server error occurred {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errors);
     }
 }

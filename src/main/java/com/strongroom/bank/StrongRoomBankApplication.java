@@ -10,4 +10,5 @@ public class StrongRoomBankApplication {
 		SpringApplication.run(StrongRoomBankApplication.class, args);
 	}
 
+
 }

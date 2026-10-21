@@ -41,7 +41,6 @@ public class UserService {
                 if (sqlException.getErrorCode() == 1062) {
                     throw new UserAlreadyExistsException("Email already exists");
                 }
-
             }
             throw e;
         }
