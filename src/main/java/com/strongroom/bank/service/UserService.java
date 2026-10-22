@@ -22,7 +22,7 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public void saveUser(String email, String rawPassword) {
+    public void createCustomer(String email, String rawPassword) {
         try {
             if (!StringUtils.hasText(email) || !StringUtils.hasText(rawPassword)) {
                 throw new BadRequestException("Please check the credentials passed");
@@ -34,6 +34,32 @@ public class UserService {
             UserEntity userEntity = new UserEntity();
             userEntity.setEmail(normalizedEmail);
             userEntity.setPasswordHash(passwordEncoder.encode(rawPassword));
+            userEntity.setEnabled(true);
+            userRepository.save(userEntity);
+        } catch (DataIntegrityViolationException e) {
+            Throwable rootCause = e.getRootCause();
+            if (rootCause != null && rootCause instanceof SQLException sqlException) {
+                if (sqlException.getErrorCode() == 1062) {
+                    throw new UserAlreadyExistsException("Email already exists");
+                }
+            }
+            throw e;
+        }
+    }
+    public void createAdmin(String email, String rawPassword)
+    {
+        try {
+            if (!StringUtils.hasText(email) || !StringUtils.hasText(rawPassword)) {
+                throw new BadRequestException("Please check the credentials passed");
+            }
+            String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+            if (userRepository.findByEmail(normalizedEmail).isPresent()) {
+                throw new UserAlreadyExistsException("User with this email already exist");
+            }
+            UserEntity userEntity = new UserEntity();
+            userEntity.setEmail(normalizedEmail);
+            userEntity.setPasswordHash(passwordEncoder.encode(rawPassword));
+            userEntity.setRole(UserEntity.Role.ADMIN);
             userEntity.setEnabled(true);
             userRepository.save(userEntity);
         } catch (DataIntegrityViolationException e) {

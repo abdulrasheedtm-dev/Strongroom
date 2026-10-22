@@ -40,7 +40,7 @@ class UserServiceTest {
         boolean enabled = false;
         when(userRepository.findByEmail(expectedEmail)).thenReturn(Optional.empty());
         when(passwordEncoder.encode(rawPassword)).thenReturn(encodedPassword);
-        userService.saveUser(providedEmail, rawPassword);
+        userService.createCustomer(providedEmail, rawPassword);
         verify(userRepository, times(1)).findByEmail(expectedEmail);
         verify(passwordEncoder, times(1)).encode(rawPassword);
         verify(userRepository, times(1)).save(capture.capture());
@@ -60,7 +60,7 @@ class UserServiceTest {
         user.setEmail(email);
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
         UserAlreadyExistsException exception = assertThrows(UserAlreadyExistsException.class, () -> {
-            userService.saveUser(email, rawPassword);
+            userService.createCustomer(email, rawPassword);
         });
         assertEquals("User with this email already exist", exception.getMessage());
         verify(userRepository, times(1)).findByEmail(email);
@@ -76,7 +76,7 @@ class UserServiceTest {
 //        String rawPassword="";
         BadRequestException exception = assertThrows(BadRequestException.class, () ->
         {
-            userService.saveUser(email, rawPassword);
+            userService.createCustomer(email, rawPassword);
         });
         assertEquals("Please check the credentials passed", exception.getMessage());
         verify(userRepository, never()).findByEmail(email);

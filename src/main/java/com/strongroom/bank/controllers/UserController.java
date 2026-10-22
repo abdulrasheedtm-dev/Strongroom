@@ -19,8 +19,8 @@ public class UserController {
         this.userService = userService;
     }
     @PostMapping("/register")
-    public ResponseEntity<Void> registerUser(@Valid @RequestBody UserRegistrationRequestDto userRegistrationRequestDto) {
-        userService.saveUser(userRegistrationRequestDto.email(), userRegistrationRequestDto.password());
+    public ResponseEntity<Void> registerCustomer(@Valid @RequestBody UserRegistrationRequestDto userRegistrationRequestDto) {
+        userService.createCustomer(userRegistrationRequestDto.email(), userRegistrationRequestDto.password());
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 }

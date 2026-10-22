@@ -22,6 +22,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth.requestMatchers("/api/health").permitAll()
                         .requestMatchers("/api/auth/v1/register").permitAll()
                         .requestMatchers("/api/auth/v1/login").permitAll()
+                        .requestMatchers("/api/auth/v1/bootstrap").permitAll()
                         .requestMatchers("/api/admin/v1/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.decoder(jwtDecoder).jwtAuthenticationConverter(jwtAuthenticationConverter)));
