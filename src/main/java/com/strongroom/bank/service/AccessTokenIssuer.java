@@ -12,7 +12,7 @@ import java.time.Instant;
 
 @Service
 public class AccessTokenIssuer {
-    private JwtEncoder jwtEncoder;
+    private final JwtEncoder jwtEncoder;
     @Value("${STRONGROOM_IDENTIFIER}")
     private String strongRoomIssuer;
     @Value("${JWT_EXPIRATION}")

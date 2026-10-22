@@ -34,6 +34,7 @@ public class UserService {
             UserEntity userEntity = new UserEntity();
             userEntity.setEmail(normalizedEmail);
             userEntity.setPasswordHash(passwordEncoder.encode(rawPassword));
+            userEntity.setEnabled(true);
             userRepository.save(userEntity);
         } catch (DataIntegrityViolationException e) {
             Throwable rootCause = e.getRootCause();

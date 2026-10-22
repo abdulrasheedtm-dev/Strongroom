@@ -22,7 +22,7 @@ public class GlobalExceptionHandler {
         errors.put(STATUS_KEY, 409);
         errors.put(ERROR_KEY, "Conflict");
         errors.put(MESSAGE_KEY, ex.getMessage());
-        log.warn("User tried to insert an email which already exists {}", ex.getMessage());
+        log.warn("User tried to insert an email which already exists: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errors);
     }
 
@@ -32,7 +32,7 @@ public class GlobalExceptionHandler {
         errors.put(STATUS_KEY, 400);
         errors.put(ERROR_KEY, "Bad Request");
         errors.put(MESSAGE_KEY, ex.getMessage());
-        log.warn("User sent bad data system works fine {}", ex.getMessage());
+        log.warn("User sent bad data system works fine: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
     }
 
@@ -42,7 +42,7 @@ public class GlobalExceptionHandler {
         errors.put(STATUS_KEY, 503);
         errors.put(ERROR_KEY, "Service Unavailable");
         errors.put(MESSAGE_KEY, ex.getMessage());
-        log.error("The required service is down {}", ex.getMessage());
+        log.error("The required service is down: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(errors);
     }
 
@@ -52,7 +52,7 @@ public class GlobalExceptionHandler {
         errors.put(STATUS_KEY, 401);
         errors.put(ERROR_KEY, "Token Expired");
         errors.put(MESSAGE_KEY, ex.getMessage());
-        log.error("The token presented has been expired {}", ex.getMessage(), ex);
+        log.error("The token presented has been expired: {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errors);
     }
 
@@ -62,8 +62,18 @@ public class GlobalExceptionHandler {
         errors.put(STATUS_KEY, 401);
         errors.put(ERROR_KEY, "Token Reuse Detected");
         errors.put(MESSAGE_KEY, ex.getMessage());
-        log.error("Token reuse detected all the sessions are terminated belonging to that session {}", ex.getMessage(), ex);
+        log.error("Token reuse detected all the sessions are terminated belonging to that session: {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errors);
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleUserNotFoundException(UserNotFoundException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 404);
+        errors.put(ERROR_KEY, "User Not Found Error");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.error("User not found error: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errors);
     }
 
     @ExceptionHandler(Exception.class)
@@ -72,7 +82,7 @@ public class GlobalExceptionHandler {
         errors.put(STATUS_KEY, 500);
         errors.put(ERROR_KEY, "Internal Server Error");
         errors.put(MESSAGE_KEY, "An unexpected error occurred on our end ");
-        log.error("Unexcepted server error occurred {}", ex.getMessage(), ex);
+        log.error("Unexcepted server error occurred: {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errors);
     }
 }
