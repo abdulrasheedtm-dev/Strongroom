@@ -85,4 +85,14 @@ public class GlobalExceptionHandler {
         log.error("Unexcepted server error occurred: {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errors);
     }
+
+    @ExceptionHandler(AccountNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleAccountNotFoundException(AccountNotFoundException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 404);
+        errors.put(ERROR_KEY, "Account Not Found Error");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.error("Account not found error: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errors);
+    }
 }

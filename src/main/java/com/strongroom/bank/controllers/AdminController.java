@@ -1,5 +1,6 @@
 package com.strongroom.bank.controllers;
 
+import com.strongroom.bank.dto.AccountStatusUpdateRequestDto;
 import com.strongroom.bank.dto.AdminCustomerResponseDto;
 import com.strongroom.bank.dto.CustomerStatusUpdateRequestDto;
 import com.strongroom.bank.dto.NormalAdminCreationRequestDto;
@@ -18,9 +19,9 @@ public class AdminController {
     private final AdminService adminService;
     private final UserService userService;
 
-    public AdminController(AdminService adminService,UserService userService) {
+    public AdminController(AdminService adminService, UserService userService) {
         this.adminService = adminService;
-        this.userService=userService;
+        this.userService = userService;
     }
 
     @GetMapping("/customers")
@@ -29,14 +30,20 @@ public class AdminController {
     }
 
     @PatchMapping("/customers/{userId}/status")
-    public ResponseEntity<Void> updateCustomerStatus(@PathVariable Long userId, @RequestBody CustomerStatusUpdateRequestDto customerStatusUpdateRequestDto) {
-        adminService.updateCustomerStatus(userId, customerStatusUpdateRequestDto.enabled());
+    public ResponseEntity<Void> updateCustomerStatus(@PathVariable Long userId, @RequestBody CustomerStatusUpdateRequestDto request) {
+        adminService.updateCustomerStatus(userId, request.enabled());
         return ResponseEntity.noContent().build();
     }
+
     @PostMapping("/admins")
-    public ResponseEntity<Void> registerAdmin(@Valid @RequestBody NormalAdminCreationRequestDto normalAdminCreationRequestDto)
-    {
-        userService.createAdmin(normalAdminCreationRequestDto.email(),normalAdminCreationRequestDto.password());
+    public ResponseEntity<Void> registerAdmin(@Valid @RequestBody NormalAdminCreationRequestDto request) {
+        userService.createAdmin(request.email(), request.password());
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @PatchMapping("/accounts/{accountId}/status")
+    public ResponseEntity<Void> updateAccountStatus(@PathVariable Long accountId, @Valid @RequestBody AccountStatusUpdateRequestDto request) {
+        adminService.updateAccountStatus(accountId, request.status());
+        return ResponseEntity.noContent().build();
     }
 }
