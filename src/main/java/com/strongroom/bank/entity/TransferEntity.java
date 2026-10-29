@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "transfers")
+@Table(name = "transfers", uniqueConstraints = @UniqueConstraint(name = "uk_idempotency_key", columnNames = {"idempotency_Key"}))
 public class TransferEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,7 +20,7 @@ public class TransferEntity {
     private AccountEntity receiverAccount;
     @Column(nullable = false, updatable = false, precision = 19, scale = 2)
     private BigDecimal amount;
-    @Column(unique = true, nullable = false, updatable = false)
+    @Column(name = "idempotency_Key", nullable = false, updatable = false)
     private String idempotencyKey;
     @CreationTimestamp
     @Column(nullable = false, updatable = false)

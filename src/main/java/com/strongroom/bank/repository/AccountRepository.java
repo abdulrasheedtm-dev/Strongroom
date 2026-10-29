@@ -4,14 +4,22 @@ import com.strongroom.bank.entity.AccountEntity;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface AccountRepository extends JpaRepository<AccountEntity, Long> {
-    Optional<AccountEntity> findByAccountNumber(String accountNumber);
-    List<AccountEntity> findByUserId(Long userId);
-    @Override
+    @Query("Select a FROM AccountEntity a WHERE a.accountNumber= :accountNumber")
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<AccountEntity> findById(Long id);
+    Optional<AccountEntity> findByAccountNumberForUpdate(@Param("accountNumber") String accountNumber);
+
+    Optional<AccountEntity> findByAccountNumber(String accountNumber);
+
+    List<AccountEntity> findByUserId(Long userId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT a FROM AccountEntity a WHERE a.id=:accountId")
+    Optional<AccountEntity> findByIdForUpdate(@Param("accountId") Long accountId);
 }

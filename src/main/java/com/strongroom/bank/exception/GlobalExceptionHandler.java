@@ -86,6 +86,36 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errors);
     }
 
+    @ExceptionHandler(DeactivatedUserException.class)
+    public ResponseEntity<Map<String, Object>> handleDeactivatedUserException(DeactivatedUserException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 403);
+        errors.put(ERROR_KEY, "Deactivated User Error");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.error("Deactivated user error: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errors);
+    }
+
+    @ExceptionHandler(IdempotencyConflictException.class)
+    public ResponseEntity<Map<String, Object>> handleIdempotencyConflictException(IdempotencyConflictException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 403);
+        errors.put(ERROR_KEY, "Idempotency Conflict Error");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.error("Idempotency Conflict Error: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errors);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> handleAccessDeniedException(AccessDeniedException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 404);
+        errors.put(ERROR_KEY, "Resource Unavailable Error");
+        errors.put(MESSAGE_KEY, "Resource Unavailable Error");
+        log.error("Access Denied Error: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errors);
+    }
+
     @ExceptionHandler(AccountNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleAccountNotFoundException(AccountNotFoundException ex) {
         Map<String, Object> errors = new HashMap<>();
