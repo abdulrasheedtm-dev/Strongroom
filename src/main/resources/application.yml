@@ -12,5 +12,7 @@ spring:
       hibernate:
         format_sql: true
   jwt:
-    secret:${JWT_SIGNINGKEY}
-    expiration:${JWT_EXPIRATION}
+    secret: ${JWT_SIGNINGKEY}
+    expiration: ${JWT_EXPIRATION}
+  kafka:
+    bootstrap-servers: localhost:9092
