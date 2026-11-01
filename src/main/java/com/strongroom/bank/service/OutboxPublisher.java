@@ -12,7 +12,6 @@ import org.springframework.kafka.support.SendResult;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 
@@ -41,11 +40,11 @@ public class OutboxPublisher {
                 acknowledgePublishedAtWorker.acknowledge(entry.getId());
             } catch (ExecutionException ex) {
                 log.error("Kafka Execution Exception {}:", ex.getMessage(), ex);
-                log.error("Failed to publish outbox ID {}:", entry.getId(), ex);
+                log.error("Failed to publish outbox event ID {}:", entry.getId(), ex);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 log.error("Kafka Acknowledgment Error {}:", e.getMessage(), e);
-                log.error("Failed to publish outbox ID {}:", entry.getId(), e);
+                log.error("Interrupted while publish outbox event ID {}:", entry.getId(), e);
                 return;
             }
 

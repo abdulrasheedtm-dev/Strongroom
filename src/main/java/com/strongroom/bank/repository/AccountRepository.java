@@ -2,6 +2,7 @@ package com.strongroom.bank.repository;
 
 import com.strongroom.bank.entity.AccountEntity;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -15,6 +16,7 @@ public interface AccountRepository extends JpaRepository<AccountEntity, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<AccountEntity> findByAccountNumberForUpdate(@Param("accountNumber") String accountNumber);
 
+    @EntityGraph(attributePaths = "user")
     Optional<AccountEntity> findByAccountNumber(String accountNumber);
 
     List<AccountEntity> findByUserId(Long userId);
