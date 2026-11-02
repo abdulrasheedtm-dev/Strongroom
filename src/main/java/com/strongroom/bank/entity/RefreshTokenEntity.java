@@ -4,46 +4,38 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Entity
-@Table(name = "refreshtoken")
+@Table(name = "refreshtoken", indexes = @Index(name = "idx_refresh_token_family", columnList = "family_id"))
 public class RefreshTokenEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @ManyToOne()
-    @JoinColumn(name = "user_id",nullable = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
-    @Column(unique = true,nullable = false)
+    @Column(unique = true, nullable = false)
     private String tokenHash;
-    @Column(nullable = false)
-    private UUID tokenFamilyId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "family_id", nullable = false)
+    private RefreshTokenFamilyEntity family;
     @CreationTimestamp()
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
     private LocalDateTime expiresAt;
     private LocalDateTime revokedAt;
 
-    public RefreshTokenEntity(Long id, UserEntity user, String tokenHash, UUID tokenFamilyId, LocalDateTime createdAt, LocalDateTime expiresAt, LocalDateTime revokedAt) {
-        this.id = id;
-        this.user = user;
-        this.tokenHash = tokenHash;
-        this.tokenFamilyId = tokenFamilyId;
-        this.createdAt = createdAt;
-        this.expiresAt = expiresAt;
-        this.revokedAt = revokedAt;
-    }
-
     public RefreshTokenEntity() {
     }
 
-    public LocalDateTime getExpiresAt() {
-        return expiresAt;
-    }
-
-    public void setExpiresAt(LocalDateTime expiresAt) {
+    public RefreshTokenEntity(Long id, UserEntity user, String tokenHash, RefreshTokenFamilyEntity family, LocalDateTime createdAt, LocalDateTime expiresAt, LocalDateTime revokedAt) {
+        this.id = id;
+        this.user = user;
+        this.tokenHash = tokenHash;
+        this.family = family;
+        this.createdAt = createdAt;
         this.expiresAt = expiresAt;
+        this.revokedAt = revokedAt;
     }
 
     public Long getId() {
@@ -70,12 +62,12 @@ public class RefreshTokenEntity {
         this.tokenHash = tokenHash;
     }
 
-    public UUID getTokenFamilyId() {
-        return tokenFamilyId;
+    public RefreshTokenFamilyEntity getFamily() {
+        return family;
     }
 
-    public void setTokenFamilyId(UUID tokenFamilyId) {
-        this.tokenFamilyId = tokenFamilyId;
+    public void setFamily(RefreshTokenFamilyEntity family) {
+        this.family = family;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -86,6 +78,14 @@ public class RefreshTokenEntity {
         this.createdAt = createdAt;
     }
 
+    public LocalDateTime getExpiresAt() {
+        return expiresAt;
+    }
+
+    public void setExpiresAt(LocalDateTime expiresAt) {
+        this.expiresAt = expiresAt;
+    }
+
     public LocalDateTime getRevokedAt() {
         return revokedAt;
     }
@@ -93,6 +93,4 @@ public class RefreshTokenEntity {
     public void setRevokedAt(LocalDateTime revokedAt) {
         this.revokedAt = revokedAt;
     }
-
-
 }

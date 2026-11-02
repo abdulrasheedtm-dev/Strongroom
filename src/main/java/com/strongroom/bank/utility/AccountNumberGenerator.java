@@ -1,7 +1,10 @@
 package com.strongroom.bank.utility;
 
+import org.springframework.stereotype.Service;
+
 import java.security.SecureRandom;
 
+@Service
 public class AccountNumberGenerator {
     private static final SecureRandom number = new SecureRandom();
 

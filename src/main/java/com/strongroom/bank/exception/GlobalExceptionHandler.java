@@ -52,7 +52,7 @@ public class GlobalExceptionHandler {
         errors.put(STATUS_KEY, 401);
         errors.put(ERROR_KEY, "Token Expired");
         errors.put(MESSAGE_KEY, ex.getMessage());
-        log.error("The token presented has been expired: {}", ex.getMessage(), ex);
+        log.error("The token presented has been expired");
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errors);
     }
 
@@ -62,7 +62,7 @@ public class GlobalExceptionHandler {
         errors.put(STATUS_KEY, 401);
         errors.put(ERROR_KEY, "Token Reuse Detected");
         errors.put(MESSAGE_KEY, ex.getMessage());
-        log.error("Token reuse detected all the sessions are terminated belonging to that session: {}", ex.getMessage(), ex);
+        log.error("Refresh-token reuse detected. Token family revocation triggered.");
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errors);
     }
 
