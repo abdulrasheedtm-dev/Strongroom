@@ -3,6 +3,7 @@ package com.strongroom.bank.exception;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -76,16 +77,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errors);
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> handleGlobalException(Exception ex) {
-        Map<String, Object> errors = new HashMap<>();
-        errors.put(STATUS_KEY, 500);
-        errors.put(ERROR_KEY, "Internal Server Error");
-        errors.put(MESSAGE_KEY, "An unexpected error occurred on our end ");
-        log.error("Unexcepted server error occurred: {}", ex.getMessage(), ex);
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errors);
-    }
-
     @ExceptionHandler(DeactivatedUserException.class)
     public ResponseEntity<Map<String, Object>> handleDeactivatedUserException(DeactivatedUserException ex) {
         Map<String, Object> errors = new HashMap<>();
@@ -125,4 +116,26 @@ public class GlobalExceptionHandler {
         log.error("Account not found error: {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errors);
     }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 400);
+        errors.put(ERROR_KEY, "Bad Request");
+        String message = ex.getBindingResult().getFieldErrors().stream().map((error) -> error.getField() + ":" + error.getDefaultMessage()).findFirst().orElse("Request validation failed");
+        errors.put(MESSAGE_KEY, message);
+        log.warn("Invalid inputs: {}", message);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>> handleGlobalException(Exception ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 500);
+        errors.put(ERROR_KEY, "Internal Server Error");
+        errors.put(MESSAGE_KEY, "An unexpected error occurred on our end ");
+        log.error("Unexcepted server error occurred: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errors);
+    }
+
 }

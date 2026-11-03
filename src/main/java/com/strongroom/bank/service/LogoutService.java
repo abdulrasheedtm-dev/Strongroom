@@ -1,7 +1,9 @@
 package com.strongroom.bank.service;
 
 import com.strongroom.bank.entity.RefreshTokenEntity;
+import com.strongroom.bank.entity.RefreshTokenFamilyEntity;
 import com.strongroom.bank.exception.BadRequestException;
+import com.strongroom.bank.repository.RefreshTokenFamilyRepository;
 import com.strongroom.bank.repository.RefreshTokenRepository;
 import com.strongroom.bank.utility.HashTokenUtility;
 import org.springframework.stereotype.Service;
@@ -14,9 +16,12 @@ import java.util.List;
 @Service
 public class LogoutService {
     private final RefreshTokenRepository refreshTokenRepository;
+    private final RefreshTokenFamilyRepository refreshTokenFamilyRepository;
 
-    public LogoutService(RefreshTokenRepository refreshTokenRepository) {
+    public LogoutService(RefreshTokenRepository refreshTokenRepository, RefreshTokenFamilyRepository refreshTokenFamilyRepository) {
         this.refreshTokenRepository = refreshTokenRepository;
+        this.refreshTokenFamilyRepository = refreshTokenFamilyRepository;
+
     }
 
     @Transactional
@@ -26,13 +31,8 @@ public class LogoutService {
         }
         String hashedRefreshToken = HashTokenUtility.hashToken(rawRefreshToken);
         RefreshTokenEntity checkToken = refreshTokenRepository.findByTokenHash(hashedRefreshToken).orElseThrow(() -> new BadRequestException("No token found"));
-        List<RefreshTokenEntity> findSessionFamilies = refreshTokenRepository.findByTokenFamilyId(checkToken.getTokenFamilyId());
-        for (RefreshTokenEntity foundSession : findSessionFamilies) {
-            if (foundSession.getRevokedAt() == null) {
-                foundSession.setRevokedAt(LocalDateTime.now());
-            }
-        }
-        refreshTokenRepository.saveAll(findSessionFamilies);
+        RefreshTokenFamilyEntity family = refreshTokenFamilyRepository.findById(checkToken.getFamily().getId()).orElseThrow(() -> new BadRequestException("No such family exists"));
+        family.setRevokedAt(LocalDateTime.now());
         return true;
     }
 }
