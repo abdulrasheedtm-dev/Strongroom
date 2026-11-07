@@ -2,6 +2,7 @@ package com.strongroom.bank.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.strongroom.bank.dto.FinancialTransactionEvent;
 import com.strongroom.bank.dto.TransferCompletedDto;
 import com.strongroom.bank.exception.InvalidTransferEventException;
 import lombok.extern.slf4j.Slf4j;
@@ -19,11 +20,11 @@ public class TransferCompletedConsumer {
         this.objectMapper = objectMapper;
     }
 
-    @KafkaListener(topics = "strongroom.transfer.completed")
+    @KafkaListener(topics = "strongroom.financial.transaction.completed")
     public void consume(String payload) {
-        TransferCompletedDto event;
+        FinancialTransactionEvent event;
         try {
-            event = objectMapper.readValue(payload, TransferCompletedDto.class);
+            event = objectMapper.readValue(payload, FinancialTransactionEvent.class);
         } catch (JsonProcessingException e) {
             log.error("Invalid Json exception {}:", e.getMessage(), e);
             throw new InvalidTransferEventException("Invalid Json format", e);

@@ -2,7 +2,7 @@ package com.strongroom.bank.utility;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.strongroom.bank.dto.TransferCompletedDto;
+import com.strongroom.bank.dto.FinancialTransactionEvent;
 import com.strongroom.bank.exception.ServiceUnavailableException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -16,7 +16,7 @@ public final class PayloadSerializerUtil {
         this.objectMapper = objectMapper;
     }
 
-    public String serialize(TransferCompletedDto payload) {
+    public String serialize(FinancialTransactionEvent payload) {
         try {
             String serializedPayload = objectMapper.writeValueAsString(payload);
             return serializedPayload;

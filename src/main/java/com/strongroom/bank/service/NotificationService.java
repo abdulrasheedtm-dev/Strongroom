@@ -1,6 +1,6 @@
 package com.strongroom.bank.service;
 
-import com.strongroom.bank.dto.TransferCompletedDto;
+import com.strongroom.bank.dto.FinancialTransactionEvent;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -17,7 +17,7 @@ public class NotificationService {
 
     private static final int MAX_ATTEMPTS = 2;
 
-    public void createNotification(TransferCompletedDto response) {
+    public void createNotification(FinancialTransactionEvent response) {
         for (int i = 0; i < MAX_ATTEMPTS; i++) {
             try {
                 notificationWorkerService.createNotification(response);

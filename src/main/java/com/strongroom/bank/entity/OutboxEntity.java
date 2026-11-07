@@ -1,5 +1,6 @@
 package com.strongroom.bank.entity;
 
+import com.strongroom.bank.dto.FinancialTransactionEvent;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -11,11 +12,11 @@ public class OutboxEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(nullable = false, updatable = false)
-    private Long transferId;
+    @Column(name = "transaction_id", nullable = false, updatable = false)
+    private Long transactionId;
     @Column(nullable = false, updatable = false)
     @Enumerated(value = EnumType.STRING)
-    private EventType eventType;
+    private FinancialTransactionEvent.EventType eventType;
     @Column(nullable = false, updatable = false)
     private String payload;
     @CreationTimestamp
@@ -23,12 +24,10 @@ public class OutboxEntity {
     private LocalDateTime createdAt;
     private LocalDateTime publishedAt;
 
-    public OutboxEntity(Long id, Long transferId, EventType eventType, String payload, LocalDateTime createdAt, LocalDateTime publishedAt) {
-        this.id = id;
-        this.transferId = transferId;
+    public OutboxEntity(Long transactionId, FinancialTransactionEvent.EventType eventType, String payload, LocalDateTime publishedAt) {
+        this.transactionId = transactionId;
         this.eventType = eventType;
         this.payload = payload;
-        this.createdAt = createdAt;
         this.publishedAt = publishedAt;
     }
 
@@ -39,41 +38,24 @@ public class OutboxEntity {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public Long getTransactionId() {
+        return transactionId;
     }
 
-    public Long getTransferId() {
-        return transferId;
-    }
 
-    public void setTransferId(Long transferId) {
-        this.transferId = transferId;
-    }
-
-    public EventType getEventType() {
+    public FinancialTransactionEvent.EventType getEventType() {
         return eventType;
     }
 
-    public void setEventType(EventType eventType) {
-        this.eventType = eventType;
-    }
 
     public String getPayload() {
         return payload;
-    }
-
-    public void setPayload(String payload) {
-        this.payload = payload;
     }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
 
     public LocalDateTime getPublishedAt() {
         return publishedAt;
@@ -84,6 +66,6 @@ public class OutboxEntity {
     }
 
     public enum EventType {
-        TRANSFER_COMPLETED
+        TRANSFER_COMPLETED, DEPOSIT_COMPLETED
     }
 }

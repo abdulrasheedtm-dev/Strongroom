@@ -1,6 +1,6 @@
 package com.strongroom.bank.service;
 
-import com.strongroom.bank.dto.TransferCompletedDto;
+import com.strongroom.bank.dto.FinancialTransactionEvent;
 import com.strongroom.bank.dto.TransferRequestDto;
 import com.strongroom.bank.dto.TransferResponseDto;
 import com.strongroom.bank.entity.*;
@@ -74,6 +74,26 @@ public class TransferTransactionWorker {
             receiverAccountToUpdate = accountRepository.findByIdForUpdate(receiverAccount.getId()).orElseThrow(() -> new AccountNotFoundException("No receiver account found:" + receiverAccount.getId()));
             senderAccountToUpdate = accountRepository.findByIdForUpdate(senderAccount.getId()).orElseThrow(() -> new AccountNotFoundException("No sender account found:" + senderAccount.getId()));
         }
+        UserEntity userAfterLock = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("No user found with this ID:" + userId));
+        if (!userAfterLock.isEnabled()) {
+            throw new DeactivatedUserException("Deactivated users cannot perform transaction");
+        }
+        Optional<TransferEntity> existingTransferAfterLock = transferRepository.findByIdempotencyKey(idempotencyKey);
+        AccountEntity senderAccountAfterLock = accountRepository.findByAccountNumber(request.senderAccountNumber()).orElseThrow(() -> new AccountNotFoundException("No sender account found:" + request.senderAccountNumber()));
+        if (!senderAccountAfterLock.getUser().getId().equals(userId)) {
+            throw new AccessDeniedException("Resource not found");
+        }
+        if (existingTransferAfterLock.isPresent()) {
+            if (existingTransferAfterLock.get().getSenderAccount().getAccountNumber().equals(request.senderAccountNumber()) && existingTransferAfterLock.get().getReceiverAccount().getAccountNumber().equals(request.receiverAccountNumber())) {
+                if (existingTransferAfterLock.get().getAmount().compareTo(request.amount()) == 0) {
+                    return new TransferResponseDto(existingTransferAfterLock.get().getId(), existingTransferAfterLock.get().getSenderAccount().getAccountNumber(), existingTransferAfterLock.get().getReceiverAccount().getAccountNumber(), existingTransferAfterLock.get().getAmount(), existingTransferAfterLock.get().getCreatedAt());
+                } else {
+                    throw new IdempotencyConflictException("Invalid transaction please try again");
+                }
+            } else {
+                throw new IdempotencyConflictException("Invalid transaction please try again");
+            }
+        }
         if (!senderAccountToUpdate.getUser().getId().equals(userId)) {
             throw new AccessDeniedException("Resource not found");
         }
@@ -101,24 +121,12 @@ public class TransferTransactionWorker {
         newTransfer.setAmount(request.amount());
         newTransfer.setIdempotencyKey(idempotencyKey);
         transferRepository.saveAndFlush(newTransfer);
-        TransferCompletedDto completedTransfer = new TransferCompletedDto(newTransfer.getId(), newTransfer.getSenderAccount().getAccountNumber(), newTransfer.getReceiverAccount().getAccountNumber(), newTransfer.getAmount(), newTransfer.getCreatedAt());
-        LedgerEntity senderLedgerUpdate = new LedgerEntity();
-        senderLedgerUpdate.setAccount(senderAccountToUpdate);
-        senderLedgerUpdate.setTransfer(newTransfer);
-        senderLedgerUpdate.setEntryType(LedgerEntity.EntryType.DEBIT);
-        senderLedgerUpdate.setAmount(request.amount());
+        FinancialTransactionEvent financialTransactionEvent = new FinancialTransactionEvent(FinancialTransactionEvent.EventType.TRANSFER_COMPLETED, newTransfer.getId(), newTransfer.getSenderAccount().getAccountNumber(), newTransfer.getReceiverAccount().getAccountNumber(), null, newTransfer.getAmount(), null, newTransfer.getCreatedAt());
+        LedgerEntity senderLedgerUpdate = new LedgerEntity(senderAccountToUpdate, newTransfer, null, LedgerEntity.EntryType.DEBIT, request.amount());
         ledgerRepository.save(senderLedgerUpdate);
-        LedgerEntity receiverLedgerUpdate = new LedgerEntity();
-        receiverLedgerUpdate.setAccount(receiverAccountToUpdate);
-        receiverLedgerUpdate.setTransfer(newTransfer);
-        receiverLedgerUpdate.setEntryType(LedgerEntity.EntryType.CREDIT);
-        receiverLedgerUpdate.setAmount(request.amount());
+        LedgerEntity receiverLedgerUpdate = new LedgerEntity(receiverAccountToUpdate, newTransfer, null, LedgerEntity.EntryType.CREDIT, request.amount());
         ledgerRepository.save(receiverLedgerUpdate);
-        OutboxEntity newOutbox = new OutboxEntity();
-        newOutbox.setTransferId(newTransfer.getId());
-        newOutbox.setEventType(OutboxEntity.EventType.TRANSFER_COMPLETED);
-        newOutbox.setPayload(payloadSerializerUtil.serialize(completedTransfer));
-        newOutbox.setPublishedAt(null);
+        OutboxEntity newOutbox = new OutboxEntity(newTransfer.getId(), FinancialTransactionEvent.EventType.TRANSFER_COMPLETED, payloadSerializerUtil.serialize(financialTransactionEvent), null);
         outboxRepository.save(newOutbox);
         return new TransferResponseDto(newTransfer.getId(), newTransfer.getSenderAccount().getAccountNumber(), newTransfer.getReceiverAccount().getAccountNumber(), newTransfer.getAmount(), newTransfer.getCreatedAt());
     }

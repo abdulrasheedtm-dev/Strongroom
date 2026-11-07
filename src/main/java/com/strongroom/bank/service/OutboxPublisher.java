@@ -35,7 +35,8 @@ public class OutboxPublisher {
 
         for (OutboxEntity entry : entries.getContent()) {
             try {
-                CompletableFuture<SendResult<String, String>> acknowledgement = kafkaTemplate.send("strongroom.transfer.completed", entry.getTransferId().toString(), entry.getPayload());
+                String kafkaKey = entry.getEventType().name() + ":" + entry.getTransactionId();
+                CompletableFuture<SendResult<String, String>> acknowledgement = kafkaTemplate.send("strongroom.financial.transaction.completed", kafkaKey, entry.getPayload());
                 acknowledgement.get();
                 acknowledgePublishedAtWorker.acknowledge(entry.getId());
             } catch (ExecutionException ex) {

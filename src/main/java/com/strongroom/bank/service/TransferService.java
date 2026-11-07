@@ -22,13 +22,11 @@ import java.util.Optional;
 public class TransferService {
     private final TransferTransactionWorker transferTransactionWorker;
     private final UserRepository userRepository;
-    private final AccountRepository accountRepository;
     private final TransferRepository transferRepository;
 
-    public TransferService(TransferTransactionWorker transferTransactionWorker, UserRepository userRepository, AccountRepository accountRepository, TransferRepository transferRepository) {
+    public TransferService(TransferTransactionWorker transferTransactionWorker, UserRepository userRepository, TransferRepository transferRepository) {
         this.transferTransactionWorker = transferTransactionWorker;
         this.userRepository = userRepository;
-        this.accountRepository = accountRepository;
         this.transferRepository = transferRepository;
     }
 

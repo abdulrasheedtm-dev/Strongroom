@@ -24,13 +24,7 @@ public class AccessTokenIssuer {
 
     public String generateAccessToken(Long userId, String role) {
         Instant now = Instant.now();
-        JwtClaimsSet jwtClaimsSet = JwtClaimsSet.builder()
-                .issuer(strongRoomIssuer)
-                .issuedAt(now)
-                .expiresAt(now.plusMillis(expiry))
-                .subject(String.valueOf(userId))
-                .claim("role", role)
-                .build();
+        JwtClaimsSet jwtClaimsSet = JwtClaimsSet.builder().issuer(strongRoomIssuer).issuedAt(now).expiresAt(now.plusSeconds(expiry)).subject(String.valueOf(userId)).claim("role", role).build();
         JwsHeader jwsHeader = JwsHeader.with(MacAlgorithm.HS256).build();
         JwtEncoderParameters parameters = JwtEncoderParameters.from(jwsHeader, jwtClaimsSet);
         return jwtEncoder.encode(parameters).getTokenValue();

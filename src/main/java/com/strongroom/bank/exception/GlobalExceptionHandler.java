@@ -3,6 +3,7 @@ package com.strongroom.bank.exception;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -71,7 +72,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleUserNotFoundException(UserNotFoundException ex) {
         Map<String, Object> errors = new HashMap<>();
         errors.put(STATUS_KEY, 404);
-        errors.put(ERROR_KEY, "User Not Found Error");
+        errors.put(ERROR_KEY, "User Not Found");
         errors.put(MESSAGE_KEY, ex.getMessage());
         log.error("User not found error: {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errors);
@@ -81,7 +82,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleDeactivatedUserException(DeactivatedUserException ex) {
         Map<String, Object> errors = new HashMap<>();
         errors.put(STATUS_KEY, 403);
-        errors.put(ERROR_KEY, "Deactivated User Error");
+        errors.put(ERROR_KEY, "Deactivated User");
         errors.put(MESSAGE_KEY, ex.getMessage());
         log.error("Deactivated user error: {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errors);
@@ -90,28 +91,49 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IdempotencyConflictException.class)
     public ResponseEntity<Map<String, Object>> handleIdempotencyConflictException(IdempotencyConflictException ex) {
         Map<String, Object> errors = new HashMap<>();
-        errors.put(STATUS_KEY, 403);
-        errors.put(ERROR_KEY, "Idempotency Conflict Error");
+        errors.put(STATUS_KEY, 409);
+        errors.put(ERROR_KEY, "Idempotency Conflict");
         errors.put(MESSAGE_KEY, ex.getMessage());
         log.error("Idempotency Conflict Error: {}", ex.getMessage(), ex);
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errors);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errors);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String, Object>> handleAccessDeniedException(AccessDeniedException ex) {
         Map<String, Object> errors = new HashMap<>();
         errors.put(STATUS_KEY, 404);
-        errors.put(ERROR_KEY, "Resource Unavailable Error");
-        errors.put(MESSAGE_KEY, "Resource Unavailable Error");
+        errors.put(ERROR_KEY, "Resource Unavailable");
+        errors.put(MESSAGE_KEY, ex.getMessage());
         log.error("Access Denied Error: {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errors);
     }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<Map<String, Object>> handleForbiddenException(ForbiddenException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 403);
+        errors.put(ERROR_KEY, "Forbidden");
+        errors.put(MESSAGE_KEY, ex.getMessage());
+        log.error("Access Forbidden Error: {}", ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errors);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<Map<String, Object>> handleAuthenticationException(AuthenticationException ex) {
+        Map<String, Object> errors = new HashMap<>();
+        errors.put(STATUS_KEY, 401);
+        errors.put(ERROR_KEY, "Unauthorized");
+        errors.put(MESSAGE_KEY, "Invalid email or password");
+        log.error("Authentication failed: {}", ex.getClass().getSimpleName());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errors);
+    }
+
 
     @ExceptionHandler(AccountNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleAccountNotFoundException(AccountNotFoundException ex) {
         Map<String, Object> errors = new HashMap<>();
         errors.put(STATUS_KEY, 404);
-        errors.put(ERROR_KEY, "Account Not Found Error");
+        errors.put(ERROR_KEY, "Account Not Found");
         errors.put(MESSAGE_KEY, ex.getMessage());
         log.error("Account not found error: {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errors);

@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @Table(name = "notifications", uniqueConstraints = {@UniqueConstraint(name = "uk_transfer_type", columnNames = {"user_id", "transfer_id", "type"})}, indexes = {@Index(name = "idx_notification_user_created", columnList = "user_id,created_at")})
 public class NotificationEntity {
     public enum Type {
-        TRANSFER_SENT, TRANSFER_RECEIVED
+        TRANSFER_SENT, TRANSFER_RECEIVED, DEPOSIT_COMPLETED
     }
 
     @Id
