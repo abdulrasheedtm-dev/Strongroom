@@ -3,6 +3,7 @@ package com.strongroom.bank.service;
 import com.strongroom.bank.entity.UserEntity;
 import com.strongroom.bank.exception.AccessDeniedException;
 import com.strongroom.bank.exception.BadRequestException;
+import com.strongroom.bank.exception.DeactivatedUserException;
 import com.strongroom.bank.exception.UserNotFoundException;
 import com.strongroom.bank.repository.UserRepository;
 import org.springframework.security.core.Authentication;
@@ -31,7 +32,7 @@ public class TokenIssuanceService {
         }
         UserEntity user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("No user found with this ID:" + userId));
         if (!user.isEnabled()) {
-            throw new AccessDeniedException("An inactive user cannot acquire access");
+            throw new DeactivatedUserException("An inactive user cannot acquire access");
         }
         return accessTokenIssuer.generateAccessToken(userId, role);
     }

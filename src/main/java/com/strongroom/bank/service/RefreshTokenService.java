@@ -66,7 +66,7 @@ public class RefreshTokenService {
         RefreshTokenEntity existingRefreshToken = refreshTokenRepository.findByTokenHash(existingTokenHash).orElseThrow(() -> new BadRequestException("No such token exists"));
         RefreshTokenFamilyEntity family = refreshTokenFamilyRepository.findById(existingRefreshToken.getFamily().getId()).orElseThrow(() -> new BadRequestException("No such family exists"));
         if (family.getRevokedAt() != null) {
-            throw new AccessDeniedException("Your session is no longer available. Please sign in again");
+            throw new UnauthorizedException("Your session is no longer available. Please sign in again");
         }
         RefreshTokenEntity refreshToken = refreshTokenRepository.findById(existingRefreshToken.getId()).orElseThrow(() -> new BadRequestException("No such token exists"));
         if (refreshToken.getRevokedAt() != null) {
@@ -78,7 +78,7 @@ public class RefreshTokenService {
         }
         UserEntity user = userRepository.findById(refreshToken.getUser().getId()).orElseThrow(() -> new UserNotFoundException("No user found with this ID:" + refreshToken.getUser().getId()));
         if (!user.isEnabled()) {
-            throw new AccessDeniedException("An inactive user cannot gain access.");
+            throw new DeactivatedUserException("An inactive user cannot gain access.");
         }
         refreshToken.setRevokedAt(now);
         byte[] randomBytes = new byte[32];

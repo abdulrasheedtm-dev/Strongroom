@@ -3,7 +3,6 @@ package com.strongroom.bank.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.strongroom.bank.dto.FinancialTransactionEvent;
-import com.strongroom.bank.dto.TransferCompletedDto;
 import com.strongroom.bank.exception.InvalidTransferEventException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;

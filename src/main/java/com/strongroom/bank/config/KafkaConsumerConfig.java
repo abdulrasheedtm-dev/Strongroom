@@ -15,17 +15,17 @@ import org.springframework.util.backoff.FixedBackOff;
 public class KafkaConsumerConfig {
     @Bean
     public NewTopic mainTopic() {
-        return TopicBuilder.name("strongroom.transfer.completed").partitions(1).replicas(1).build();
+        return TopicBuilder.name("strongroom.financial.transaction.completed").partitions(1).replicas(1).build();
     }
 
     @Bean
     public NewTopic dltTopic() {
-        return TopicBuilder.name("strongroom.transfer.completed.dlt").partitions(1).replicas(1).build();
+        return TopicBuilder.name("strongroom.financial.transaction.completed.dlt").partitions(1).replicas(1).build();
     }
 
     @Bean
     public DeadLetterPublishingRecoverer deadLetterPublishingRecoverer(KafkaTemplate<String, String> payload) {
-        DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(payload, ((consumerRecord, exception) -> new TopicPartition("strongroom.transfer.completed.dlt", consumerRecord.partition())));
+        DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(payload, ((consumerRecord, exception) -> new TopicPartition("strongroom.financial.transaction.completed.dlt", consumerRecord.partition())));
         recoverer.setFailIfSendResultIsError(true);
         return recoverer;
     }

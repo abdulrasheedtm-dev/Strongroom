@@ -24,3 +24,8 @@ spring:
       enable-auto-commit: false
     listener:
       ack-mode: record
+    producer:
+      properties:
+        max.block.ms: 3000
+        request.timeout.ms: 2000
+        delivery.timeout.ms: 5000

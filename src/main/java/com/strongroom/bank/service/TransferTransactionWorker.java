@@ -11,7 +11,6 @@ import com.strongroom.bank.utility.PayloadSerializerUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.Optional;
 
 @Service
@@ -22,14 +21,16 @@ public class TransferTransactionWorker {
     private final LedgerRepository ledgerRepository;
     private final OutboxRepository outboxRepository;
     private final PayloadSerializerUtil payloadSerializerUtil;
+    private final AccountRepositoryAtomic atomicAccountRepository;
 
-    public TransferTransactionWorker(UserRepository userRepository, AccountRepository accountRepository, TransferRepository transferRepository, LedgerRepository ledgerRepository, OutboxRepository outboxRepository, PayloadSerializerUtil payloadSerializerUtil) {
+    public TransferTransactionWorker(UserRepository userRepository, AccountRepository accountRepository, TransferRepository transferRepository, LedgerRepository ledgerRepository, OutboxRepository outboxRepository, PayloadSerializerUtil payloadSerializerUtil, AccountRepositoryAtomic atomicAccountRepository) {
         this.userRepository = userRepository;
         this.accountRepository = accountRepository;
         this.transferRepository = transferRepository;
         this.ledgerRepository = ledgerRepository;
         this.outboxRepository = outboxRepository;
         this.payloadSerializerUtil = payloadSerializerUtil;
+        this.atomicAccountRepository = atomicAccountRepository;
     }
 
     @Transactional
@@ -68,11 +69,11 @@ public class TransferTransactionWorker {
         AccountEntity senderAccountToUpdate;
         AccountEntity receiverAccountToUpdate;
         if (idToLock.equals(senderAccount.getId())) {
-            senderAccountToUpdate = accountRepository.findByIdForUpdate(senderAccount.getId()).orElseThrow(() -> new AccountNotFoundException("No sender account found:" + senderAccount.getId()));
+            senderAccountToUpdate = accountRepository.findByIdForUpdateIfEnoughBalance(senderAccount.getId(), request.amount()).orElseThrow(() -> new BadRequestException("Insufficient balance."));
             receiverAccountToUpdate = accountRepository.findByIdForUpdate(receiverAccount.getId()).orElseThrow(() -> new AccountNotFoundException("No receiver account found:" + receiverAccount.getId()));
         } else {
             receiverAccountToUpdate = accountRepository.findByIdForUpdate(receiverAccount.getId()).orElseThrow(() -> new AccountNotFoundException("No receiver account found:" + receiverAccount.getId()));
-            senderAccountToUpdate = accountRepository.findByIdForUpdate(senderAccount.getId()).orElseThrow(() -> new AccountNotFoundException("No sender account found:" + senderAccount.getId()));
+            senderAccountToUpdate = accountRepository.findByIdForUpdateIfEnoughBalance(senderAccount.getId(), request.amount()).orElseThrow(() -> new BadRequestException("Insufficient balance."));
         }
         UserEntity userAfterLock = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("No user found with this ID:" + userId));
         if (!userAfterLock.isEnabled()) {
@@ -97,24 +98,25 @@ public class TransferTransactionWorker {
         if (!senderAccountToUpdate.getUser().getId().equals(userId)) {
             throw new AccessDeniedException("Resource not found");
         }
-        if (senderAccountToUpdate.getStatus() != AccountEntity.Status.ACTIVE) {
+        AccountEntity.Status currentSenderStatus = accountRepository.findStatusForUpdate(senderAccountToUpdate.getId()).orElseThrow(() -> new AccountNotFoundException("No sender account found:" + senderAccountToUpdate.getId()));
+        if (currentSenderStatus != AccountEntity.Status.ACTIVE) {
             throw new BadRequestException("Sender account is not active");
         }
-        if (receiverAccountToUpdate.getStatus() != AccountEntity.Status.ACTIVE) {
+        AccountEntity.Status currentReceiverStatus = accountRepository.findStatusForUpdate(receiverAccountToUpdate.getId()).orElseThrow(() -> new AccountNotFoundException("No receiver account found:" + receiverAccountToUpdate.getId()));
+        if (currentReceiverStatus != AccountEntity.Status.ACTIVE) {
             throw new BadRequestException("Receiver account is not active");
         }
         if (senderAccountToUpdate.getId().equals(receiverAccountToUpdate.getId())) {
             throw new BadRequestException("Invalid transaction destination");
         }
-        if (senderAccountToUpdate.getBalance().compareTo(request.amount()) < 0) {
-            throw new BadRequestException("Insufficient balance.");
+        int accountDebited = atomicAccountRepository.decrementAccountBalanceAtomic(request.senderAccountNumber(), request.amount());
+        if (accountDebited == 0) {
+            throw new BadRequestException("Insufficient balance");
         }
-        BigDecimal updatedBalanceInSenderAccount;
-        BigDecimal updatedBalanceInReceiverAccount;
-        updatedBalanceInSenderAccount = senderAccountToUpdate.getBalance().subtract(request.amount());
-        updatedBalanceInReceiverAccount = receiverAccountToUpdate.getBalance().add(request.amount());
-        senderAccountToUpdate.setBalance(updatedBalanceInSenderAccount);
-        receiverAccountToUpdate.setBalance(updatedBalanceInReceiverAccount);
+        int accountCredited = atomicAccountRepository.incrementAccountBalanceAtomic(request.receiverAccountNumber(), request.amount());
+        if (accountCredited == 0) {
+            throw new AccountNotFoundException("Transfer failed. No receiver account found:");
+        }
         TransferEntity newTransfer = new TransferEntity();
         newTransfer.setSenderAccount(senderAccountToUpdate);
         newTransfer.setReceiverAccount(receiverAccountToUpdate);

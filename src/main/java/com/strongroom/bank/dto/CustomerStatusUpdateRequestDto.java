@@ -1,5 +1,7 @@
 package com.strongroom.bank.dto;
 
 
-public record CustomerStatusUpdateRequestDto(boolean enabled) {
+import jakarta.validation.constraints.NotNull;
+
+public record CustomerStatusUpdateRequestDto(@NotNull Boolean enabled) {
 }

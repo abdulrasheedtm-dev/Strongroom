@@ -9,6 +9,10 @@ import com.strongroom.bank.exception.UserNotFoundException;
 import com.strongroom.bank.repository.AccountRepository;
 import com.strongroom.bank.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.sql.SQLException;
@@ -25,6 +29,8 @@ public class AccountService {
         this.accountCreationAttemptService = accountCreationAttemptService;
         this.accountRepository = accountRepository;
     }
+
+    private final int MAX_PAGE_SIZE = 100;
 
     public AccountResponseDto createAccount(Long userId) {
         if (userId == null) {
@@ -50,11 +56,18 @@ public class AccountService {
         throw new ServiceUnavailableException("The required service is down. Please try again later.");
     }
 
-    public List<AccountResponseDto> getMyAccounts(Long userId) {
+    public Page<AccountResponseDto> getMyAccounts(Long userId, int pageNumber, int pageSize) {
         if (userId == null) {
             throw new BadRequestException("User ID has not been provided");
         }
-        List<AccountEntity> accounts = accountRepository.findByUserId(userId);
-        return accounts.stream().map(account -> new AccountResponseDto(account.getId(), account.getAccountNumber(), account.getBalance(), account.getStatus().name(), account.getCreatedAt())).toList();
+        if (pageNumber < 0 || pageSize <= 0) {
+            throw new BadRequestException("Invalid page details");
+        }
+        if (pageSize > MAX_PAGE_SIZE) {
+            throw new BadRequestException("Invalid page size");
+        }
+        Pageable page = PageRequest.of(pageNumber, pageSize, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
+        Page<AccountEntity> accounts = accountRepository.findByUserId(userId, page);
+        return accounts.map(account -> new AccountResponseDto(account.getId(), account.getAccountNumber(), account.getBalance(), account.getStatus().name(), account.getCreatedAt()));
     }
 }

@@ -8,4 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OutboxRepository extends JpaRepository<OutboxEntity, Long> {
     Page<OutboxEntity> findByPublishedAtIsNull(Pageable pageable);
+
+    long countByPublishedAtIsNull();
+
+    long countByPublishedAtIsNotNull();
 }

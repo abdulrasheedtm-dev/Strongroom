@@ -72,6 +72,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (uri.equals("/api/auth/v1/register") && method.equals("POST")) {
             return new RateLimitPolicy("registration", 5, 60);
         }
+        if (uri.equals("/api/auth/v1/logout") && method.equals("POST")) {
+            return new RateLimitPolicy("logout", 5, 60);
+        }
         return null;
     }
 

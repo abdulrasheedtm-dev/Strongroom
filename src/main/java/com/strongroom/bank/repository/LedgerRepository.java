@@ -10,5 +10,7 @@ import java.util.List;
 public interface LedgerRepository extends JpaRepository<LedgerEntity, Long> {
     List<LedgerEntity> findByAccountId(Long accountId);
 
+    Page<LedgerEntity> findByAccountAccountNumber(String accountNumber, Pageable page);
+
     Page<LedgerEntity> findByAccount_User_Id(Long userId, Pageable pageable);
 }
