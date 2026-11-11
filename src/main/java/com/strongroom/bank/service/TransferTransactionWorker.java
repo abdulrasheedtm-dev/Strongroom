@@ -75,8 +75,8 @@ public class TransferTransactionWorker {
             receiverAccountToUpdate = accountRepository.findByIdForUpdate(receiverAccount.getId()).orElseThrow(() -> new AccountNotFoundException("No receiver account found:" + receiverAccount.getId()));
             senderAccountToUpdate = accountRepository.findByIdForUpdateIfEnoughBalance(senderAccount.getId(), request.amount()).orElseThrow(() -> new BadRequestException("Insufficient balance."));
         }
-        UserEntity userAfterLock = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("No user found with this ID:" + userId));
-        if (!userAfterLock.isEnabled()) {
+        boolean userAfterLock = userRepository.findIsEnabled(userId).orElseThrow(() -> new UserNotFoundException("No user found with this ID:" + userId));
+        if (!userAfterLock) {
             throw new DeactivatedUserException("Deactivated users cannot perform transaction");
         }
         Optional<TransferEntity> existingTransferAfterLock = transferRepository.findByIdempotencyKey(idempotencyKey);
