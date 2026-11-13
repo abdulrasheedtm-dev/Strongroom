@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+    --font-sans: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --color-bg: #e7e4da;
+    --color-surface: #f1efe7;
+    --color-line: #cfcbbe;
+    --color-line-soft: #ddd9cc;
+    --color-ink: #15181a;
+    --color-muted: #5c625f;
+    --color-accent: #2e6b63;
+    --color-accent-strong: #245750;
+    --color-accent-soft: #dbe8e4;
+    --color-accent-light: #7fc4b5;
+    --color-panel: #15181a;
+    --color-panel-raised: #23272a;
+    --color-panel-line: #2c3134;
+    --color-panel-ink: #f1efe7;
+    --color-panel-text: #c9cec8;
+    --color-panel-muted: #8e958f;
+    --color-danger: #a8432b;
+    --color-danger-soft: #f3ddd6;
+    --color-danger-light: #f2a089;
+    --color-warn: #8a5a0b;
+    --color-warn-soft: #efe2c4;
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+    }
+
+    body {
+        margin: 0;
+        background: var(--color-bg);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        font-size: 13px;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+        font: inherit;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-spin,
+    .animate-pulse {
+        animation-duration: 3s;
+    }
+}
