@@ -4,8 +4,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.data.redis.RedisConnectionFailureException;
-import org.springframework.data.redis.RedisSystemException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -37,7 +36,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         RateLimitResult result;
         try {
             result = rateLimitService.incrementAndGet(key, policy.windowInSeconds());
-        } catch (RedisConnectionFailureException | RedisSystemException ex) {
+        } catch (DataAccessException ex) {
             RateLimitErrorResponse errorResponse = new RateLimitErrorResponse(503, "Service Unavailable", "The required service is down. Please try later");
             response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);

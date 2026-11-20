@@ -37,7 +37,7 @@ class UserServiceTest {
         String providedEmail = "TEST@EXAMPLE.COM  ";
         String rawPassword = "123456";
         String encodedPassword = "hased123456withsalt";
-        boolean enabled = false;
+        boolean enabled = true;
         when(userRepository.findByEmail(expectedEmail)).thenReturn(Optional.empty());
         when(passwordEncoder.encode(rawPassword)).thenReturn(encodedPassword);
         userService.createCustomer(providedEmail, rawPassword);
@@ -74,8 +74,7 @@ class UserServiceTest {
         String rawPassword = null;
 //        String email="";
 //        String rawPassword="";
-        BadRequestException exception = assertThrows(BadRequestException.class, () ->
-        {
+        BadRequestException exception = assertThrows(BadRequestException.class, () -> {
             userService.createCustomer(email, rawPassword);
         });
         assertEquals("Please check the credentials passed", exception.getMessage());

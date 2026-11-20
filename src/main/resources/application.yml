@@ -3,7 +3,6 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-
   jpa:
     hibernate:
       ddl-auto: update
@@ -29,3 +28,9 @@ spring:
         max.block.ms: 3000
         request.timeout.ms: 2000
         delivery.timeout.ms: 5000
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2s
+      connect-timeout: 2s

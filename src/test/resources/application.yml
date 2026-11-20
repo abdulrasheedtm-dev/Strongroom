@@ -2,7 +2,7 @@ spring:
   config:
     import: "optional:file:.env.example[.properties]"
   datasource:
-    url: jdbc:mysql://localhost:3306/nexora_bank
+    url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
@@ -13,3 +13,7 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVER}
+    consumer:
+      group-id: strongroom-notification-group
