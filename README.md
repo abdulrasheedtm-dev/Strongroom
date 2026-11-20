@@ -40,7 +40,7 @@ halfway.
 | **Data**       | Demo data only. This is a portfolio project, not a real bank                                                                                                                                                                    |
 | **Demo video** | [Watch the walkthrough](YOUR_VIDEO_LINK)                                                                                                                                                                                        |
 
-**Jump to:
+**Jump to:** 
 ** [Highlights](#highlights) · [Architecture](#architecture) · [Getting started](#getting-started) · [Security model](#security-model) · [Verification](#verification) · [Design decisions](#design-decisions-and-what-they-cost) · [Known limitations](#known-limitations)
 
 ## Why this project exists
