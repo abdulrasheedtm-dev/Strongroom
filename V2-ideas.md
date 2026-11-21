@@ -7,6 +7,7 @@ Ideas only. None of these are promised. Version 1 is locked, and only bug fixes 
 - **Flyway migrations.** The schema is currently created by Hibernate. Migrations make changes reviewable and repeatable.
 - **Automated concurrency and integration tests in CI.** Use Testcontainers for MySQL, Kafka and Redis, and run the stress test and both reconciliation queries on every change.
 - **Scheduled reconciliation.** A job that compares every balance to its ledger and raises an alert, instead of relying on a manual query.
+- **A house account for true double entry.** Admin deposits currently write one credit with no matching entry. Post each deposit as a debit on a bank-side house account and a credit on the customer, so every movement is balanced and the whole ledger sums to zero.
 - **Observability.** Metrics for outbox lag and pending events, trace IDs that follow a request through the outbox and consumer, and a dashboard.
 - **A multi-instance outbox publisher.** Read pending rows with `SELECT ... FOR UPDATE SKIP LOCKED`, so several instances can run without publishing twice.
 - **More Kafka partitions.** Key events by account so ordering per account holds while the consumer group scales.
