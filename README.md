@@ -40,8 +40,7 @@ halfway.
 | **Data**       | Demo data only. This is a portfolio project, not a real bank                                                                                                                                                                    |
 | **Demo video** | Watch the 3.5-minute Strongroom walkthrough (turn on CC for subtitles) https://youtu.be/MMogJZL_Foo                                                                                                                             |
 
-**Jump to:
-** [Highlights](#highlights) · [Architecture](#architecture) · [Getting started](#getting-started) · [Security model](#security-model) · [Verification](#verification) · [Design decisions](#design-decisions-and-what-they-cost) · [Known limitations](#known-limitations)
+**Jump to:** [Highlights](#highlights) · [Architecture](#architecture) · [Getting started](#getting-started) · [Security model](#security-model) · [Verification](#verification) · [Design decisions](#design-decisions-and-what-they-cost) · [Known limitations](#known-limitations)
 
 ## Why this project exists
 
