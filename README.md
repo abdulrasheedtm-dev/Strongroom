@@ -813,4 +813,4 @@ See [`V2-ideas.md`](V2-ideas.md) for the full list. The short version:
 T.M. Abdul Rasheed : backend-focused software engineer.
 
 GitHub: [
-T.M.Abdul Rasheed](https://github.com/tahataha5086-sys) · Email: abdulrasheedtm.dev@gmail.com
+T.M.Abdul Rasheed](https://github.com/abdulrasheedtm-dev) · Email: abdulrasheedtm.dev@gmail.com
